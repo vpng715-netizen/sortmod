@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "com.sortmod.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": ["HandledScreenAccessor"],
+  "injectors": { "defaultRequire": 1 }
+}
