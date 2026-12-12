@@ -56,7 +56,6 @@ public class SortMod implements ClientModInitializer {
         });
     }
 
-    /** Vị trí nút (góc phải trên của lưới ô, ngang hàng tiêu đề) như IPN. */
     private static int[] buttonRect(HandledScreen<?> hs, boolean container) {
         ScreenHandler h = hs.getScreenHandler();
         if (container && !isContainerHandler(h)) return null;
@@ -84,11 +83,28 @@ public class SortMod implements ClientModInitializer {
         return s.inventory instanceof PlayerInventory && s.getIndex() >= 9 && s.getIndex() < 36;
     }
 
+    private static int clicks;
+
+    private static void say(MinecraftClient mc, String m) {
+        if (mc.player != null) mc.player.sendMessage(Text.literal("[SortMod] " + m), true);
+    }
+
     static void sort(HandledScreen<?> hs, boolean container) {
         MinecraftClient mc = MinecraftClient.getInstance();
-        if (mc.player == null || mc.interactionManager == null) return;
+        try {
+            clicks = 0;
+            sortInner(hs, container, mc);
+            say(mc, "xong, click=" + clicks);
+        } catch (Throwable t) {
+            say(mc, "LOI: " + t);
+            t.printStackTrace();
+        }
+    }
+
+    static void sortInner(HandledScreen<?> hs, boolean container, MinecraftClient mc) {
+        if (mc.player == null || mc.interactionManager == null) { say(mc, "khong co player"); return; }
         ScreenHandler h = hs.getScreenHandler();
-        if (!h.getCursorStack().isEmpty()) return;
+        if (!h.getCursorStack().isEmpty()) { say(mc, "dang cam do tren chuot"); return; }
 
         List<Slot> slots = new ArrayList<>();
         for (Slot s : h.slots) {
@@ -98,9 +114,8 @@ public class SortMod implements ClientModInitializer {
                 slots.add(s);
             }
         }
-        if (slots.size() < 2) return;
+        if (slots.size() < 2) { say(mc, "it o: " + slots.size()); return; }
 
-        // 1) gộp stack cùng loại
         for (int i = 0; i < slots.size(); i++) {
             Slot a = slots.get(i);
             for (int j = i + 1; j < slots.size(); j++) {
@@ -115,7 +130,6 @@ public class SortMod implements ClientModInitializer {
             }
         }
 
-        // 2) selection sort bằng click hoán đổi
         Comparator<ItemStack> cmp = SortMod::compare;
         for (int k = 0; k < slots.size() - 1; k++) {
             int m = k;
@@ -143,6 +157,7 @@ public class SortMod implements ClientModInitializer {
     }
 
     private static void click(MinecraftClient mc, ScreenHandler h, Slot s) {
+        clicks++;
         mc.interactionManager.clickSlot(h.syncId, s.id, 0, SlotActionType.PICKUP, mc.player);
     }
 }
