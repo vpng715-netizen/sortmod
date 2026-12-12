@@ -102,6 +102,7 @@ public class SortMod implements ClientModInitializer {
     }
 
     static void sortInner(HandledScreen<?> hs, boolean container, MinecraftClient mc) {
+        if (hs instanceof net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen) { CreativeSort.run(mc, container); return; }
         if (mc.player == null || mc.interactionManager == null) { say(mc, "khong co player"); return; }
         ScreenHandler h = hs.getScreenHandler();
         if (!h.getCursorStack().isEmpty()) { say(mc, "dang cam do tren chuot"); return; }
@@ -145,7 +146,7 @@ public class SortMod implements ClientModInitializer {
         }
     }
 
-    private static int compare(ItemStack x, ItemStack y) {
+    static int compare(ItemStack x, ItemStack y) {
         if (x.isEmpty() && y.isEmpty()) return 0;
         if (x.isEmpty()) return 1;
         if (y.isEmpty()) return -1;
